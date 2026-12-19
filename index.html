@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>BLADE &amp; CROWN — Барбершоп</title>
+  <style>
+    :root {
+      --bg: #0f0f11;
+      --surface: #18181b;
+      --surface-2: #222227;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --border: rgba(255, 255, 255, 0.1);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 15, 17, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+    .nav { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; flex-wrap: wrap; }
+    .brand { font-weight: 800; letter-spacing: 0.08em; color: var(--gold); font-size: 1.1rem; }
+    .nav-links { display: flex; gap: 16px; font-size: 0.92rem; color: var(--muted); flex-wrap: wrap; }
+    .nav-links a:hover { color: var(--gold); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 16px; border-radius: 10px; border: 1px solid var(--gold);
+      background: var(--gold); color: #111; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    }
+    .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 8px; }
+    section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+    h1 { font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.12; margin-bottom: 14px; }
+    h2 { font-size: 1.5rem; margin-bottom: 18px; color: var(--gold); }
+    p.lead { color: var(--muted); max-width: 620px; margin-bottom: 22px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .chip {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 0.88rem; cursor: pointer;
+    }
+    .chip.active { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .price { color: var(--gold); font-weight: 800; font-size: 1.1rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9rem; vertical-align: middle; }
+    th { background: var(--surface-2); color: var(--gold); }
+    .table-wrap { overflow-x: auto; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.95rem;
+    }
+    td select { padding: 6px 8px; font-size: 0.85rem; min-width: 132px; }
+    .status-ok { border-color: rgba(34, 197, 94, 0.5); color: var(--ok); }
+    .status-warn { border-color: rgba(245, 158, 11, 0.5); color: var(--warn); }
+    .status-done { border-color: var(--border); color: var(--muted); }
+    .ai-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .ai-result { margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--gold-soft); border: 1px solid rgba(212, 175, 55, 0.35); }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    footer { padding: 28px 0; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">BLADE &amp; CROWN</a>
+      <nav class="nav-links" aria-label="Навігація">
+        <a href="#catalog">Каталог</a>
+        <a href="#prices">Прайс</a>
+        <a href="#ai">ШІ-підбір</a>
+        <a href="#booking">Записи</a>
+      </nav>
+      <a class="btn btn-sm" href="tel:+380671234567">+380 67 123 45 67</a>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="wrap">
+        <h1>Чоловічий стиль і точний фейд у центрі міста</h1>
+        <p class="lead">Портфоліо-сайт барбершопу з каталогом стрижок, прайсом у гривнях, ШІ-підбором під форму обличчя та таблицею записів.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#booking">Записатися онлайн</a>
+          <a class="btn btn-ghost" href="tel:+380671234567">Подзвонити: +380 67 123 45 67</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog">
+      <div class="wrap">
+        <h2>Каталог стрижок</h2>
+        <div class="filters" id="filters">
+          <button class="chip active" type="button" data-cat="all">Усі</button>
+          <button class="chip" type="button" data-cat="short">Короткі</button>
+          <button class="chip" type="button" data-cat="medium">Середні</button>
+          <button class="chip" type="button" data-cat="beard">Борода</button>
+        </div>
+        <div class="grid" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <section id="prices">
+      <div class="wrap">
+        <h2>Прайс-лист</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Послуга</th><th>Тривалість</th><th>Вартість</th></tr>
+            </thead>
+            <tbody id="priceBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai">
+      <div class="wrap">
+        <h2>ШІ-підбір стрижки під форму обличчя</h2>
+        <div class="ai-box">
+          <div class="form-grid">
+            <select id="faceShape" aria-label="Форма обличчя">
+              <option value="oval">Овальне обличчя</option>
+              <option value="round">Кругле обличчя</option>
+              <option value="square">Квадратне обличчя</option>
+              <option value="triangle">Трикутне / ромбоподібне</option>
+            </select>
+            <select id="hairType" aria-label="Тип волосся">
+              <option value="straight">Пряме волосся</option>
+              <option value="wavy">Хвилясте волосся</option>
+              <option value="thick">Густе жорстке</option>
+            </select>
+          </div>
+          <button class="btn" id="aiBtn" type="button">Підібрати образ</button>
+          <div class="ai-result" id="aiResult">Оберіть форму обличчя та тип волосся — підкажу стрижку й оформлення бороди.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="booking">
+      <div class="wrap">
+        <h2>Запис і таблиця бронювань</h2>
+        <form id="bookingForm" class="form-grid">
+          <input type="text" id="clientName" placeholder="Ім'я клієнта" required />
+          <input type="tel" id="clientPhone" placeholder="+380 (__) ___-__-__" value="+380 " required />
+          <select id="serviceSelect" aria-label="Послуга"></select>
+          <input type="datetime-local" id="bookingDate" required />
+          <button class="btn" type="submit">Додати запис</button>
+        </form>
+
+        <div class="toolbar">
+          <input type="search" id="searchInput" placeholder="Пошук за ім'ям або телефоном..." style="max-width: 300px;" />
+          <select id="statusFilter" aria-label="Фільтр статусів" style="max-width: 200px;">
+            <option value="all">Усі статуси</option>
+            <option value="Підтверджено">Підтверджено</option>
+            <option value="Очікує">Очікує</option>
+            <option value="Завершено">Завершено</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Клієнт</th><th>Телефон</th><th>Послуга</th><th>Час</th><th>Статус</th><th>Дія</th></tr>
+            </thead>
+            <tbody id="bookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      BLADE &amp; CROWN · Телефон: <a href="tel:+380671234567">+380 67 123 45 67</a> · Дані таблиці зберігаються локально у браузері.
+    </div>
+  </footer>
+
+  <script>
+    const SERVICES = [
+      { id: 'crop', name: 'Текстурний Кроп', cat: 'short', time: '45 хв', price: 550, desc: 'Чистий фейд по скронях і рухлива верхівка.' },
+      { id: 'buzz', name: 'Buzz + Skin Fade', cat: 'short', time: '35 хв', price: 480, desc: 'Мінімалізм та чітка геометрія.' },
+      { id: 'quiff', name: 'Класичний Квіфф', cat: 'medium', time: '60 хв', price: 650, desc: 'Об’єм спереду і плавний перехід.' },
+      { id: 'beard', name: 'Моделювання бороди', cat: 'beard', time: '30 хв', price: 400, desc: 'Контур небезпечною бритвою та догляд.' },
+      { id: 'combo', name: 'Стрижка + Борода', cat: 'beard', time: '75 хв', price: 850, desc: 'Комплексний образ під ключ.' }
+    ];
+
+    const STORAGE_KEY = 'blade_crown_bookings_ua_v1';
+    const STATUS_LIST = ['Підтверджено', 'Очікує', 'Завершено'];
+
+    const DEMO_BOOKINGS = [
+      { id: 1, name: 'Олександр К.', phone: '+380 67 412 88 10', service: 'Текстурний Кроп', date: '2026-12-20T11:00', status: 'Підтверджено' },
+      { id: 2, name: 'Максим Т.', phone: '+380 50 901 33 21', service: 'Стрижка + Борода', date: '2026-12-20T13:30', status: 'Очікує' },
+      { id: 3, name: 'Денис В.', phone: '+380 63 224 19 05', service: 'Класичний Квіфф', date: '2026-12-20T15:00', status: 'Завершено' }
+    ];
+
+    const AI_TIPS = {
+      oval: 'Овалу пасує майже все: спробуйте текстурний кроп або класичний квіфф із легкою бородою.',
+      round: 'Щоб візуально витягнути обличчя, обирайте високий фейд, об’єм зверху та чіткі лінії бороди.',
+      square: 'Підкресліть щелепу акуратним скін-фейдом, а верхівку залиште помірно текстурованою.',
+      triangle: 'Збалансуйте лоб подовженим чубчиком-шторкою або м’яким середнім об’ємом.'
+    };
+
+    let activeCat = 'all';
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function statusClass(status) {
+      if (status === 'Підтверджено') return 'status-ok';
+      if (status === 'Очікує') return 'status-warn';
+      return 'status-done';
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const clean = String(iso).replace('T', ' ');
+      return clean.length >= 16 ? clean.slice(0, 16) : clean;
+    }
+
+    function loadBookings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEMO_BOOKINGS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEMO_BOOKINGS];
+      } catch {
+        return [...DEMO_BOOKINGS];
+      }
+    }
+
+    function saveBookings(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {
+        // Ігноруємо помилки квоти або приватного режиму
+      }
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      const items = activeCat === 'all' ? SERVICES : SERVICES.filter(s => s.cat === activeCat);
+      grid.innerHTML = items.map(s => `
+        <article class="card">
+          <div>
+            <h3>${escapeHtml(s.name)}</h3>
+            <p class="muted" style="margin-top:6px;">${escapeHtml(s.desc)}</p>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="price">${s.price} грн</span>
+            <button class="btn btn-sm select-service-btn" type="button" data-service="${escapeHtml(s.name)}">Обрати</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderPrices() {
+      document.getElementById('priceBody').innerHTML = SERVICES.map(s => `
+        <tr><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.time)}</td><td><strong>${s.price} грн</strong></td></tr>
+      `).join('');
+
+      document.getElementById('serviceSelect').innerHTML = SERVICES.map(s =>
+        `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} — ${s.price} грн</option>`
+      ).join('');
+    }
+
+    function renderBookings() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const st = document.getElementById('statusFilter').value;
+      const list = loadBookings().filter(b => {
+        const matchText = !q ||
+          String(b.name || '').toLowerCase().includes(q) ||
+          String(b.phone || '').toLowerCase().includes(q);
+        const matchStatus = st === 'all' || b.status === st;
+        return matchText && matchStatus;
+      });
+
+      const body = document.getElementById('bookingsBody');
+      if (!list.length) {
+        body.innerHTML = '<tr><td colspan="6" class="muted">Записів не знайдено.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = list.map(b => {
+        const optionsHtml = STATUS_LIST.map(status =>
+          `<option value="${status}" ${b.status === status ? 'selected' : ''}>${status}</option>`
+        ).join('');
+
+        return `
+          <tr>
+            <td>${escapeHtml(b.name)}</td>
+            <td>${escapeHtml(b.phone)}</td>
+            <td>${escapeHtml(b.service)}</td>
+            <td>${escapeHtml(formatDate(b.date))}</td>
+            <td>
+              <select class="status-select ${statusClass(b.status)}" data-id="${escapeHtml(b.id)}" aria-label="Статус запису">
+                ${optionsHtml}
+              </select>
+            </td>
+            <td>
+              <button class="btn btn-ghost btn-sm delete-booking-btn" type="button" data-id="${escapeHtml(b.id)}">Видалити</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('filters').addEventListener('click', e => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === btn));
+      renderCatalog();
+    });
+
+    document.getElementById('catalogGrid').addEventListener('click', e => {
+      const btn = e.target.closest('.select-service-btn');
+      if (!btn) return;
+      const sel = document.getElementById('serviceSelect');
+      sel.value = btn.dataset.service;
+      document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('bookingsBody').addEventListener('change', e => {
+      const sel = e.target.closest('.status-select');
+      if (!sel) return;
+      const id = String(sel.dataset.id);
+      const updated = loadBookings().map(b => String(b.id) === id ? { ...b, status: sel.value } : b);
+      saveBookings(updated);
+      renderBookings();
+    });
+
+    document.getElementById('bookingsBody').addEventListener('click', e => {
+      const btn = e.target.closest('.delete-booking-btn');
+      if (!btn) return;
+      const id = String(btn.dataset.id);
+      const updated = loadBookings().filter(b => String(b.id) !== id);
+      saveBookings(updated);
+      renderBookings();
+    });
+
+    document.getElementById('aiBtn').addEventListener('click', () => {
+      const face = document.getElementById('faceShape').value;
+      const hairSelect = document.getElementById('hairType');
+      const hair = hairSelect.options[hairSelect.selectedIndex].text;
+      document.getElementById('aiResult').textContent =
+        `${AI_TIPS[face]} Для волосся «${hair}» краще брати матову глину або пасту середньої фіксації.`;
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('clientName').value.trim();
+      const phone = document.getElementById('clientPhone').value.trim();
+      const service = document.getElementById('serviceSelect').value;
+      const date = document.getElementById('bookingDate').value;
+      if (!name || !phone || !date) return;
+
+      const list = loadBookings();
+      list.unshift({ id: Date.now(), name, phone, service, date, status: 'Очікує' });
+      saveBookings(list);
+
+      e.target.reset();
+      document.getElementById('clientPhone').value = '+380 ';
+      renderBookings();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderBookings);
+    document.getElementById('statusFilter').addEventListener('change', renderBookings);
+
+    renderCatalog();
+    renderPrices();
+    renderBookings();
+  </script>
+</body>
+</html>
