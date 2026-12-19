@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BLADE &amp; CROWN — Барбершоп</title>
   <style>
-    /* Палітри (теми) */
     :root, [data-theme="gold"] {
       --bg: #0f0f12;
       --surface: #18181d;
@@ -82,8 +81,7 @@
 
     header {
       position: sticky; top: 0; z-index: 30;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(12px);
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
     }
     .nav {
@@ -123,7 +121,7 @@
     .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 8px; }
 
     main { flex: 1; }
-    .view { display: none; padding: 32px 0 48px; animation: fadeIn 0.25s ease; }
+    .view { display: none; padding: 32px 0 48px; animation: fadeIn 0.2s ease; }
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -143,7 +141,7 @@
       letter-spacing: 0.04em; margin-bottom: 12px; color: var(--accent);
     }
     .hero p.lead {
-      color: var(--muted); max-width: 600px; margin: 0 auto 26px; font-size: 1.02rem;
+      color: var(--muted); max-width: 600px; margin: 0 auto 24px; font-size: 1.02rem;
     }
     .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
     .info-grid {
@@ -151,7 +149,7 @@
       gap: 14px; text-align: left;
     }
     .info-card {
-      background: color-mix(in srgb, var(--bg) 70%, var(--surface));
+      background: var(--bg);
       border: 1px solid var(--border); border-radius: 14px; padding: 16px;
     }
     .info-card strong { display: block; color: var(--accent); margin-bottom: 4px; font-size: 0.9rem; }
@@ -210,7 +208,6 @@
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
 
-    /* Модальне вікно налаштувань */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 60;
       background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px);
@@ -271,8 +268,6 @@
         <h1>BLADE &amp; CROWN</h1>
         <p class="lead" data-i18n="hero_lead">Чоловічі стрижки, точний фейд і королівське гоління небезпечною бритвою в самому центрі міста.</p>
         <div class="hero-actions">
-          <button class="btn" type="button" data-tab="booking" data-i18n="btn_book_now">Записатися онлайн</button>
-          <button class="btn btn-ghost" type="button" data-tab="cuts" data-i18n="btn_see_cuts">Дивитися стрижки</button>
           <a class="btn btn-ghost" href="tel:+380671234567">+380 67 123 45 67</a>
         </div>
         <div class="info-grid">
@@ -406,7 +401,6 @@
         <button class="btn btn-ghost btn-sm" type="button" id="closeSettings">✕</button>
       </div>
 
-      <!-- Тема -->
       <div class="modal-section">
         <h3 data-i18n="set_theme">Тема / палітра</h3>
         <div class="theme-grid" id="themePicker">
@@ -425,7 +419,6 @@
         </div>
       </div>
 
-      <!-- Мова -->
       <div class="modal-section">
         <h3 data-i18n="set_lang">Мова інтерфейсу</h3>
         <select id="langSelect">
@@ -435,7 +428,6 @@
         </select>
       </div>
 
-      <!-- Вхід / Реєстрація -->
       <div class="modal-section">
         <h3 data-i18n="set_account">Акаунт</h3>
         <div id="loggedInBox" style="display:none;">
@@ -445,4 +437,11 @@
 
         <div id="authBox">
           <div class="auth-tabs">
-            <button class="chip active" type="button" id="modeLoginBtn
+            <button class="chip active" type="button" id="modeLoginBtn" data-i18n="btn_login">Вхід</button>
+            <button class="chip" type="button" id="modeRegBtn" data-i18n="btn_register">Реєстрація</button>
+          </div>
+          <form id="authForm" style="display:grid;gap:8px;">
+            <input type="text" id="authUser" required />
+            <input type="password" id="authPass" required minlength="4" />
+            <input type="text" id="authFullName" style="display:none;" />
+            <button class="btn" type="submit" id="auth
