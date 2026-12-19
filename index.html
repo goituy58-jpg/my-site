@@ -444,4 +444,490 @@
             <input type="text" id="authUser" required />
             <input type="password" id="authPass" required minlength="4" />
             <input type="text" id="authFullName" style="display:none;" />
-            <button class="btn" type="submit" id="auth
+            <button class="btn" type="submit" id="authSubmitBtn" data-i18n="btn_login">Вхід</button>
+          </form>
+          <div class="auth-msg" id="authMsg"></div>
+          <p class="muted" style="margin-top:8px;font-size:0.78rem;" data-i18n="demo_admin_hint">Демо-адмін: логін admin / пароль admin123</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      uk: {
+        tab_home: 'Головна', tab_cuts: 'Стрижки', tab_ai: 'ШІ-допомога', tab_booking: 'Запис',
+        settings: 'Налаштування', guest: 'Гість',
+        hero_badge: 'ПРЕМІАЛЬНИЙ БАРБЕРШОП',
+        hero_lead: 'Чоловічі стрижки, точний фейд і королівське гоління небезпечною бритвою в самому центрі міста.',
+        info_addr_title: '📍 Місцезнаходження', info_addr_val: 'м. Житомир, вул. Київська, 45',
+        info_hours_title: '🕒 Графік роботи', info_hours_val: 'Пн–Нд: 09:00 – 21:00',
+        info_phone_title: '📞 Телефон',
+        cuts_title: 'Каталог стрижок та інформація',
+        cat_all: 'Усі', cat_short: 'Короткі', cat_medium: 'Середні', cat_beard: 'Борода',
+        price_title: 'Прайс-лист', th_service: 'Послуга', th_time: 'Тривалість', th_price: 'Вартість',
+        btn_choose: 'Обрати', uah: 'грн',
+        ai_title: 'ШІ-підбір стрижки під форму обличчя',
+        lbl_face: 'Форма обличчя', lbl_hair: 'Тип волосся',
+        face_oval: 'Овальне', face_round: 'Кругле', face_square: 'Квадратне', face_triangle: 'Трикутне / ромб',
+        hair_straight: 'Пряме', hair_wavy: 'Хвилясте', hair_thick: 'Густе жорстке',
+        btn_ai_pick: 'Підібрати образ',
+        ai_placeholder: 'Оберіть форму обличчя та тип волосся — підкажу стрижку й укладку.',
+        booking_title: 'Запис і таблиця бронювань',
+        btn_login_reg: 'Увійти / Реєстрація',
+        btn_add_booking: 'Додати запис',
+        ph_name: "Ім'я клієнта", ph_search: "Пошук за ім'ям або телефоном...",
+        status_all: 'Усі статуси', status_confirmed: 'Підтверджено', status_pending: 'Очікує', status_done: 'Завершено',
+        th_client: 'Клієнт', th_phone: 'Телефон', th_date: 'Час', th_status: 'Статус', th_action: 'Дія',
+        btn_delete: 'Видалити', no_bookings: 'Записів не знайдено.', locked: 'Лише власник',
+        notice_guest: 'Увійдіть у Налаштуваннях, щоб додавати, змінювати або видаляти власні записи.',
+        notice_user: 'Ви увійшли. Ви можете змінювати та видаляти лише власні записи.',
+        notice_admin: 'Режим адміністратора: доступне редагування всіх записів.',
+        footer_note: 'Дані зберігаються локально у браузері (демо-режим без сервера).',
+        set_theme: 'Тема / палітра', set_lang: 'Мова інтерфейсу', set_account: 'Акаунт',
+        theme_gold: 'Золото', theme_emerald: 'Смарагд', theme_royal: 'Сапфір', theme_light: 'Світла',
+        logged_as: 'Ви увійшли як:', btn_logout: 'Вийти', btn_login: 'Вхід', btn_register: 'Реєстрація',
+        ph_login: 'Логін', ph_pass: 'Пароль (мін. 4 символи)', ph_fullname: "Ваше ім'я",
+        demo_admin_hint: 'Демо-адмін: логін admin / пароль admin123',
+        err_auth: 'Невірний логін або пароль.', err_exists: 'Такий логін уже зайнятий.',
+        ok_reg: 'Акаунт створено!', ok_login: 'Вхід виконано.',
+        ai_tips: {
+          oval: 'Овалу пасує майже все: текстурний кроп або класичний квіфф із легкою бородою.',
+          round: 'Щоб візуально витягнути обличчя, обирайте високий фейд, об’єм зверху та чіткі лінії бороди.',
+          square: 'Підкресліть щелепу скін-фейдом, а верхівку залиште помірно текстурованою.',
+          triangle: 'Збалансуйте лоб подовженим чубчиком-шторкою або м’яким середнім об’ємом.'
+        },
+        ai_hair: {
+          straight: 'Для прямого волосся підійде матова глина або пудра для текстури.',
+          wavy: 'Для хвилястого волосся обирайте морську сіль або крем легкої фіксації.',
+          thick: 'Для густого жорсткого волосся краща паста сильної фіксації.'
+        }
+      },
+      ru: {
+        tab_home: 'Главная', tab_cuts: 'Стрижки', tab_ai: 'ИИ-помощь', tab_booking: 'Запись',
+        settings: 'Настройки', guest: 'Гость',
+        hero_badge: 'ПРЕМИАЛЬНЫЙ БАРБЕРШОП',
+        hero_lead: 'Мужские стрижки, точный фейд и королевское бритьё опасной бритвой в самом центре города.',
+        info_addr_title: '📍 Местоположение', info_addr_val: 'г. Житомир, ул. Киевская, 45',
+        info_hours_title: '🕒 График работы', info_hours_val: 'Пн–Вс: 09:00 – 21:00',
+        info_phone_title: '📞 Телефон',
+        cuts_title: 'Каталог стрижек и информация',
+        cat_all: 'Все', cat_short: 'Короткие', cat_medium: 'Средние', cat_beard: 'Борода',
+        price_title: 'Прайс-лист', th_service: 'Услуга', th_time: 'Длительность', th_price: 'Стоимость',
+        btn_choose: 'Выбрать', uah: 'грн',
+        ai_title: 'ИИ-подбор стрижки под форму лица',
+        lbl_face: 'Форма лица', lbl_hair: 'Тип волос',
+        face_oval: 'Овальное', face_round: 'Круглое', face_square: 'Квадратное', face_triangle: 'Треугольное / ромб',
+        hair_straight: 'Прямые', hair_wavy: 'Волнистые', hair_thick: 'Густые жёсткие',
+        btn_ai_pick: 'Подобрать образ',
+        ai_placeholder: 'Выберите форму лица и тип волос — подскажу стрижку и укладку.',
+        booking_title: 'Запись и таблица бронирований',
+        btn_login_reg: 'Войти / Регистрация',
+        btn_add_booking: 'Добавить запись',
+        ph_name: 'Имя клиента', ph_search: 'Поиск по имени или телефону...',
+        status_all: 'Все статусы', status_confirmed: 'Подтверждено', status_pending: 'Ожидает', status_done: 'Завершено',
+        th_client: 'Клиент', th_phone: 'Телефон', th_date: 'Время', th_status: 'Статус', th_action: 'Действие',
+        btn_delete: 'Удалить', no_bookings: 'Записей не найдено.', locked: 'Только владелец',
+        notice_guest: 'Войдите в Настройках, чтобы добавлять, менять или удалять свои записи.',
+        notice_user: 'Вы вошли. Вы можете изменять и удалять только свои записи.',
+        notice_admin: 'Режим администратора: доступно редактирование всех записей.',
+        footer_note: 'Данные хранятся локально в браузере (демо-режим без сервера).',
+        set_theme: 'Тема / палитра', set_lang: 'Язык интерфейса', set_account: 'Аккаунт',
+        theme_gold: 'Золото', theme_emerald: 'Изумруд', theme_royal: 'Сапфир', theme_light: 'Светлая',
+        logged_as: 'Вы вошли как:', btn_logout: 'Выйти', btn_login: 'Вход', btn_register: 'Регистрация',
+        ph_login: 'Логин', ph_pass: 'Пароль (мин. 4 символа)', ph_fullname: 'Ваше имя',
+        demo_admin_hint: 'Демо-админ: логин admin / пароль admin123',
+        err_auth: 'Неверный логин или пароль.', err_exists: 'Такой логин уже занят.',
+        ok_reg: 'Аккаунт создан!', ok_login: 'Вход выполнен.',
+        ai_tips: {
+          oval: 'Овалу подходит почти всё: текстурный кроп или классический квифф с лёгкой бородой.',
+          round: 'Чтобы визуально вытянуть лицо, выбирайте высокий фейд, объём сверху и чёткие линии бороды.',
+          square: 'Подчеркните челюсть скин-фейдом, а верх оставьте умеренно текстурированным.',
+          triangle: 'Сбалансируйте лоб удлинённой чёлкой-шторкой или мягким средним объёмом.'
+        },
+        ai_hair: {
+          straight: 'Для прямых волос подойдёт матовая глина или пудра для текстуры.',
+          wavy: 'Для волнистых волос выбирайте морскую соль или крем лёгкой фиксации.',
+          thick: 'Для густых жёстких волос лучше паста сильной фиксации.'
+        }
+      },
+      en: {
+        tab_home: 'Home', tab_cuts: 'Haircuts', tab_ai: 'AI Guide', tab_booking: 'Booking',
+        settings: 'Settings', guest: 'Guest',
+        hero_badge: 'PREMIUM BARBERSHOP',
+        hero_lead: 'Men’s haircuts, sharp fades, and classic straight-razor shaves right in the city center.',
+        info_addr_title: '📍 Location', info_addr_val: 'Zhytomyr, Kyivska St, 45',
+        info_hours_title: '🕒 Opening Hours', info_hours_val: 'Mon–Sun: 09:00 – 21:00',
+        info_phone_title: '📞 Phone',
+        cuts_title: 'Haircut Catalog & Info',
+        cat_all: 'All', cat_short: 'Short', cat_medium: 'Medium', cat_beard: 'Beard',
+        price_title: 'Price List', th_service: 'Service', th_time: 'Duration', th_price: 'Price',
+        btn_choose: 'Select', uah: 'UAH',
+        ai_title: 'AI Haircut Finder by Face Shape',
+        lbl_face: 'Face shape', lbl_hair: 'Hair type',
+        face_oval: 'Oval', face_round: 'Round', face_square: 'Square', face_triangle: 'Triangle / Diamond',
+        hair_straight: 'Straight', hair_wavy: 'Wavy', hair_thick: 'Thick & coarse',
+        btn_ai_pick: 'Find my style',
+        ai_placeholder: 'Choose your face shape and hair type for a haircut & styling tip.',
+        booking_title: 'Booking & Schedule Table',
+        btn_login_reg: 'Login / Sign up',
+        btn_add_booking: 'Add Booking',
+        ph_name: 'Client name', ph_search: 'Search by name or phone...',
+        status_all: 'All statuses', status_confirmed: 'Confirmed', status_pending: 'Pending', status_done: 'Done',
+        th_client: 'Client', th_phone: 'Phone', th_date: 'Time', th_status: 'Status', th_action: 'Action',
+        btn_delete: 'Delete', no_bookings: 'No bookings found.', locked: 'Owner only',
+        notice_guest: 'Sign in via Settings to add, edit, or delete your own bookings.',
+        notice_user: 'Signed in. You can edit and delete only your own bookings.',
+        notice_admin: 'Admin mode: you can manage all bookings.',
+        footer_note: 'Data is stored locally in your browser (demo mode, no server).',
+        set_theme: 'Theme / palette', set_lang: 'Language', set_account: 'Account',
+        theme_gold: 'Gold', theme_emerald: 'Emerald', theme_royal: 'Sapphire', theme_light: 'Light',
+        logged_as: 'Signed in as:', btn_logout: 'Log out', btn_login: 'Login', btn_register: 'Sign up',
+        ph_login: 'Username', ph_pass: 'Password (min 4 chars)', ph_fullname: 'Your name',
+        demo_admin_hint: 'Demo admin: login admin / password admin123',
+        err_auth: 'Invalid username or password.', err_exists: 'Username is already taken.',
+        ok_reg: 'Account created!', ok_login: 'Signed in.',
+        ai_tips: {
+          oval: 'Almost everything suits an oval face: try a textured crop or classic quiff with light stubble.',
+          round: 'Go for a high fade, volume on top, and crisp beard lines to elongate your face.',
+          square: 'Highlight your jawline with a clean skin fade and moderate texture on top.',
+          triangle: 'Balance the forehead with curtain bangs or soft medium-length volume.'
+        },
+        ai_hair: {
+          straight: 'Matte clay or texture powder works best for straight hair.',
+          wavy: 'Sea salt spray or light cream brings out natural waves.',
+          thick: 'Strong-hold paste keeps thick, coarse hair under control.'
+        }
+      }
+    };
+
+    const SERVICES = [
+      {
+        id: 'crop', cat: 'short', time: '45 min', price: 550,
+        name: { uk: 'Текстурний Кроп', ru: 'Текстурный Кроп', en: 'Textured Crop' },
+        desc: { uk: 'Чистий фейд по скронях і рухлива верхівка.', ru: 'Чистый фейд по вискам и подвижная макушка.', en: 'Clean side fade with a textured top.' },
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="56" r="24" stroke="var(--text)" stroke-width="2.5"/><path d="M26 52C26 32 38 22 52 22C66 22 74 34 74 48L62 42L50 48L38 40L26 52Z" fill="var(--accent)"/><path d="M32 54V42M68 54V42" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'buzz', cat: 'short', time: '35 min', price: 480,
+        name: { uk: 'Buzz + Skin Fade', ru: 'Buzz + Skin Fade', en: 'Buzz + Skin Fade' },
+        desc: { uk: 'Мінімалізм та чітка геометрія ліній.', ru: 'Минимализм и чёткая геометрия линий.', en: 'Minimalist cut with crisp geometry.' },
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="56" r="24" stroke="var(--text)" stroke-width="2.5"/><path d="M28 48C30 30 70 30 72 48C60 40 40 40 28 48Z" fill="var(--accent)"/><path d="M27 50H73" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="3 3"/></svg>`
+      },
+      {
+        id: 'quiff', cat: 'medium', time: '60 min', price: 650,
+        name: { uk: 'Класичний Квіфф', ru: 'Классический Квифф', en: 'Classic Quiff' },
+        desc: { uk: 'Об’єм спереду і плавний перехід.', ru: 'Объём спереди и плавный переход.', en: 'Front volume with a smooth taper.' },
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="58" r="23" stroke="var(--text)" stroke-width="2.5"/><path d="M26 54C24 28 44 12 68 20C76 23 76 34 68 38C60 42 40 34 26 54Z" fill="var(--accent)"/></svg>`
+      },
+      {
+        id: 'beard', cat: 'beard', time: '30 min', price: 400,
+        name: { uk: 'Моделювання бороди', ru: 'Моделирование бороды', en: 'Beard Sculpting' },
+        desc: { uk: 'Контур небезпечною бритвою та догляд.', ru: 'Контур опасной бритвой и уход.', en: 'Razor lineup and hot towel care.' },
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="46" r="22" stroke="var(--text)" stroke-width="2.5"/><path d="M28 52C28 72 38 84 50 84C62 84 72 72 72 52C64 58 36 58 28 52Z" fill="var(--accent)"/><path d="M40 60H60" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'combo', cat: 'beard', time: '75 min', price: 850,
+        name: { uk: 'Стрижка + Борода', ru: 'Стрижка + Борода', en: 'Haircut + Beard' },
+        desc: { uk: 'Комплексний образ під ключ.', ru: 'Комплексный образ под ключ.', en: 'Complete full-service grooming.' },
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="52" r="21" stroke="var(--text)" stroke-width="2.5"/><path d="M28 44C28 24 44 18 58 20C70 22 74 34 72 44C58 36 42 36 28 44Z" fill="var(--accent)"/><path d="M30 58C30 74 39 84 50 84C61 84 70 74 70 58C62 63 38 63 30 58Z" fill="var(--accent-2)"/></svg>`
+      }
+    ];
+
+    const KEYS = {
+      theme: 'bc_theme_v2',
+      lang: 'bc_lang_v2',
+      users: 'bc_users_v2',
+      session: 'bc_session_v2',
+      bookings: 'bc_bookings_v2'
+    };
+
+    const DEMO_BOOKINGS = [
+      { id: 1, owner: 'admin', name: 'Олександр К.', phone: '+380 67 412 88 10', serviceId: 'crop', date: '2026-12-20T11:00', status: 'confirmed' },
+      { id: 2, owner: 'admin', name: 'Максим Т.', phone: '+380 50 901 33 21', serviceId: 'combo', date: '2026-12-20T13:30', status: 'pending' }
+    ];
+
+    let state = {
+      lang: localStorage.getItem(KEYS.lang) || 'uk',
+      theme: localStorage.getItem(KEYS.theme) || 'gold',
+      cat: 'all',
+      authMode: 'login'
+    };
+
+    function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.uk[key] || key; }
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function readJson(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; }
+    }
+    function getUsers() {
+      const list = readJson(KEYS.users, []);
+      if (!list.some(u => u.username === 'admin')) {
+        list.unshift({ username: 'admin', pass: 'admin123', fullName: 'Admin', role: 'admin' });
+        localStorage.setItem(KEYS.users, JSON.stringify(list));
+      }
+      return list;
+    }
+    function getSession() {
+      const uname = localStorage.getItem(KEYS.session);
+      if (!uname) return null;
+      return getUsers().find(u => u.username === uname) || null;
+    }
+    function getBookings() {
+      const raw = readJson(KEYS.bookings, null);
+      return Array.isArray(raw) ? raw : [...DEMO_BOOKINGS];
+    }
+    function saveBookings(list) { localStorage.setItem(KEYS.bookings, JSON.stringify(list)); }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(KEYS.theme, theme);
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.themeVal === theme));
+    }
+
+    function applyLang(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      localStorage.setItem(KEYS.lang, lang);
+      document.getElementById('langSelect').value = lang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.getElementById('clientName').placeholder = t('ph_name');
+      document.getElementById('searchInput').placeholder = t('ph_search');
+      document.getElementById('authUser').placeholder = t('ph_login');
+      document.getElementById('authPass').placeholder = t('ph_pass');
+      document.getElementById('authFullName').placeholder = t('ph_fullname');
+      document.getElementById('aiResult').textContent = t('ai_placeholder');
+
+      renderAuthUI();
+      renderCatalog();
+      renderPrices();
+      renderBookings();
+    }
+
+    function switchTab(tab) {
+      if (!document.getElementById(`view-${tab}`)) return;
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      const items = state.cat === 'all' ? SERVICES : SERVICES.filter(s => s.cat === state.cat);
+      grid.innerHTML = items.map(s => `
+        <article class="card">
+          <div class="card-art">${s.svg}</div>
+          <div class="card-body">
+            <div>
+              <div class="card-meta">${escapeHtml(s.time)}</div>
+              <h3 style="margin:4px 0 6px;">${escapeHtml(s.name[state.lang])}</h3>
+              <p class="muted">${escapeHtml(s.desc[state.lang])}</p>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+              <span class="price">${s.price} ${t('uah')}</span>
+              <button class="btn btn-sm pick-svc" type="button" data-sid="${s.id}">${t('btn_choose')}</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderPrices() {
+      document.getElementById('priceBody').innerHTML = SERVICES.map(s => `
+        <tr><td>${escapeHtml(s.name[state.lang])}</td><td>${escapeHtml(s.time)}</td><td><strong>${s.price} ${t('uah')}</strong></td></tr>
+      `).join('');
+      const sel = document.getElementById('serviceSelect');
+      const prev = sel.value;
+      sel.innerHTML = SERVICES.map(s => `<option value="${s.id}">${escapeHtml(s.name[state.lang])} — ${s.price} ${t('uah')}</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function renderAuthUI() {
+      const user = getSession();
+      document.getElementById('headerUser').textContent = user ? user.fullName : t('guest');
+      document.getElementById('loggedInBox').style.display = user ? 'block' : 'none';
+      document.getElementById('authBox').style.display = user ? 'none' : 'block';
+      document.getElementById('openAuthFromNotice').style.display = user ? 'none' : 'inline-flex';
+      if (user) {
+        document.getElementById('loggedUserLabel').textContent = `${user.fullName} (@${user.username}${user.role === 'admin' ? ', admin' : ''})`;
+        document.getElementById('bookingNoticeText').textContent = user.role === 'admin' ? t('notice_admin') : t('notice_user');
+        if (!document.getElementById('clientName').value) document.getElementById('clientName').value = user.fullName;
+      } else {
+        document.getElementById('bookingNoticeText').textContent = t('notice_guest');
+      }
+    }
+
+    function renderBookings() {
+      const user = getSession();
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const st = document.getElementById('statusFilter').value;
+      const list = getBookings().filter(b => {
+        const matchQ = !q || b.name.toLowerCase().includes(q) || b.phone.toLowerCase().i
+        ncludes(q);
+        const matchSt = st === 'all' || b.status === st;
+        return matchQ && matchSt;
+      });
+      const body = document.getElementById('bookingsBody');
+      if (!list.length) {
+        body.innerHTML = `<tr><td colspan="6" class="muted">${t('no_bookings')}</td></tr>`;
+        return;
+      }
+      body.innerHTML = list.map(b => {
+        const svc = SERVICES.find(s => s.id === b.serviceId) || SERVICES[0];
+        const canEdit = user && (user.role === 'admin' || b.owner === user.username);
+        const stCls = b.status === 'confirmed' ? 'status-ok' : (b.status === 'pending' ? 'status-warn' : 'status-done');
+        const stLabel = t(`status_${b.status}`);
+        return `
+          <tr>
+            <td>${escapeHtml(b.name)}</td>
+            <td>${escapeHtml(b.phone)}</td>
+            <td>${escapeHtml(svc.name[state.lang])}</td>
+            <td>${escapeHtml(String(b.date || '').replace('T', ' ').slice(0, 16))}</td>
+            <td>${canEdit ? `
+              <select class="st-sel ${stCls}" data-id="${b.id}">
+                <option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>${t('status_confirmed')}</option>
+                <option value="pending" ${b.status === 'pending' ? 'selected' : ''}>${t('status_pending')}</option>
+                <option value="done" ${b.status === 'done' ? 'selected' : ''}>${t('status_done')}</option>
+              </select>` : `<span class="muted">${escapeHtml(stLabel)}</span>`}
+            </td>
+            <td>${canEdit ? `<button class="btn btn-danger btn-sm del-btn" type="button" data-id="${b.id}">${t('btn_delete')}</button>` : `<span class="muted">${t('locked')}</span>`}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(el => {
+      el.addEventListener('click', () => switchTab(el.dataset.tab));
+    });
+
+    document.getElementById('filters').addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      state.cat = chip.dataset.cat;
+      document.querySelectorAll('#filters .chip').forEach(c => c.classList.toggle('active', c === chip));
+      renderCatalog();
+    });
+
+    document.getElementById('catalogGrid').addEventListener('click', e => {
+      const btn = e.target.closest('.pick-svc');
+      if (!btn) return;
+      document.getElementById('serviceSelect').value = btn.dataset.sid;
+      switchTab('booking');
+    });
+
+    document.getElementById('aiBtn').addEventListener('click', () => {
+      const face = document.getElementById('faceShape').value;
+      const hair = document.getElementById('hairType').value;
+      document.getElementById('aiResult').textContent = `${I18N[state.lang].ai_tips[face]} ${I18N[state.lang].ai_hair[hair]}`;
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const user = getSession();
+      if (!user) { openSettingsModal(); return; }
+      const list = getBookings();
+      list.unshift({
+        id: Date.now(),
+        owner: user.username,
+        name: document.getElementById('clientName').value.trim(),
+        phone: document.getElementById('clientPhone').value.trim(),
+        serviceId: document.getElementById('serviceSelect').value,
+        date: document.getElementById('bookingDate').value,
+        status: 'pending'
+      });
+      saveBookings(list);
+      e.target.reset();
+      document.getElementById('clientPhone').value = '+380 ';
+      document.getElementById('clientName').value = user.fullName;
+      renderBookings();
+    });
+
+    document.getElementById('bookingsBody').addEventListener('change', e => {
+      const sel = e.target.closest('.st-sel');
+      if (!sel) return;
+      const id = Number(sel.dataset.id);
+      saveBookings(getBookings().map(b => b.id === id ? { ...b, status: sel.value } : b));
+      renderBookings();
+    });
+
+    document.getElementById('bookingsBody').addEventListener('click', e => {
+      const btn = e.target.closest('.del-btn');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      saveBookings(getBookings().filter(b => b.id !== id));
+      renderBookings();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderBookings);
+    document.getElementById('statusFilter').addEventListener('change', renderBookings);
+
+    const modal = document.getElementById('settingsModal');
+    const openSettingsModal = () => modal.classList.add('open');
+    document.getElementById('openSettings').addEventListener('click', openSettingsModal);
+    document.getElementById('openAuthFromNotice').addEventListener('click', openSettingsModal);
+    document.getElementById('closeSettings').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    document.getElementById('themePicker').addEventListener('click', e => {
+      const btn = e.target.closest('.theme-btn');
+      if (btn) applyTheme(btn.dataset.themeVal);
+    });
+    document.getElementById('langSelect').addEventListener('change', e => applyLang(e.target.value));
+
+    const setAuthMode = mode => {
+      state.authMode = mode;
+      document.getElementById('modeLoginBtn').classList.toggle('active', mode === 'login');
+      document.getElementById('modeRegBtn').classList.toggle('active', mode === 'register');
+      document.getElementById('authFullName').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('authFullName').required = mode === 'register';
+      document.getElementById('authSubmitBtn').textContent = mode === 'register' ? t('btn_register') : t('btn_login');
+      document.getElementById('authMsg').textContent = '';
+    };
+    document.getElementById('modeLoginBtn').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('modeRegBtn').addEventListener('click', () => setAuthMode('register'));
+
+    document.getElementById('authForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const uname = document.getElementById('authUser').value.trim().toLowerCase();
+      const pass = document.getElementById('authPass').value;
+      const fullName = document.getElementById('authFullName').value.trim() || uname;
+      const msg = document.getElementById('authMsg');
+      const users = getUsers();
+
+      if (state.authMode === 'register') {
+        if (users.some(u => u.username === uname)) {
+          msg.className = 'auth-msg err'; msg.textContent = t('err_exists'); return;
+        }
+        users.push({ username: uname, pass, fullName, role: 'user' });
+        localStorage.setItem(KEYS.users, JSON.stringify(users));
+        localStorage.setItem(KEYS.session, uname);
+        msg.className = 'auth-msg ok'; msg.textContent = t('ok_reg');
+      } else {
+        const found = users.find(u => u.username === uname && u.pass === pass);
+        if (!found) {
+          msg.className = 'auth-msg err'; msg.textContent = t('err_auth'); return;
+        }
+        localStorage.setItem(KEYS.session, found.username);
+        msg.className = 'auth-msg ok'; msg.textContent = t('ok_login');
+      }
+      e.target.reset();
+      renderAuthUI();
+      renderBookings();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(KEYS.session);
+      renderAuthUI();
+      renderBookings();
+    });
+
+    applyTheme(state.theme);
+    applyLang(state.lang);
+  </script>
+</body>
+</html>
