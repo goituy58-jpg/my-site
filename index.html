@@ -106,7 +106,7 @@
     .user-pill {
       font-size: 0.8rem; padding: 5px 10px; border-radius: 999px;
       background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-      max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
 
     .btn {
@@ -178,6 +178,11 @@
     .card-meta { font-size: 0.8rem; color: var(--accent-2); }
     .price { color: var(--accent); font-weight: 800; font-size: 1.15rem; }
     .muted { color: var(--muted); font-size: 0.9rem; }
+    .works-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .work-pill {
+      font-size: 0.78rem; padding: 4px 9px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
 
     .panel {
       background: var(--surface); border: 1px solid var(--border);
@@ -197,7 +202,7 @@
     table { width: 100%; border-collapse: collapse; background: var(--surface); }
     th, td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9rem; vertical-align: middle; }
     th { background: var(--surface-2); color: var(--accent); }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
     .ai-result {
       margin-top: 14px; padding: 14px; border-radius: 12px;
       background: var(--accent-soft); border: 1px solid var(--accent);
@@ -207,6 +212,12 @@
       background: var(--accent-soft); border: 1px solid var(--accent); font-size: 0.9rem;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
+    .feedback { margin-top: 10px; font-size: 0.88rem; color: var(--ok); min-height: 20px; }
+
+    .iframe-box {
+      border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #fff;
+    }
+    .iframe-box iframe { display: block; width: 100%; height: 820px; border: 0; }
 
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 60;
@@ -250,6 +261,7 @@
       <nav class="tabs" aria-label="Навігація">
         <button class="tab-btn active" type="button" data-tab="home" data-i18n="tab_home">Головна</button>
         <button class="tab-btn" type="button" data-tab="cuts" data-i18n="tab_cuts">Стрижки</button>
+        <button class="tab-btn" type="button" data-tab="masters" data-i18n="tab_masters">Майстри</button>
         <button class="tab-btn" type="button" data-tab="ai" data-i18n="tab_ai">ШІ-допомога</button>
         <button class="tab-btn" type="button" data-tab="booking" data-i18n="tab_booking">Запис</button>
       </nav>
@@ -268,6 +280,7 @@
         <h1>BLADE &amp; CROWN</h1>
         <p class="lead" data-i18n="hero_lead">Чоловічі стрижки, точний фейд і королівське гоління небезпечною бритвою в самому центрі міста.</p>
         <div class="hero-actions">
+          <button class="btn" type="button" data-tab="booking" data-i18n="btn_book_now">Записатися онлайн</button>
           <a class="btn btn-ghost" href="tel:+380671234567">+380 67 123 45 67</a>
         </div>
         <div class="info-grid">
@@ -313,7 +326,14 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 3: ШІ-ДОПОМОГА -->
+    <!-- ВКЛАДКА 3: МАЙСТРИ -->
+    <section class="view" id="view-masters">
+      <h2 data-i18n="masters_title">Наші майстри</h2>
+      <p class="muted" style="margin-bottom:16px;" data-i18n="masters_lead">Досвід, спеціалізація, приклади робіт та швидкий запис до обраного барбера.</p>
+      <div class="grid" id="mastersGrid"></div>
+    </section>
+
+    <!-- ВКЛАДКА 4: ШІ-ДОПОМОГА -->
     <section class="view" id="view-ai">
       <h2 data-i18n="ai_title">ШІ-підбір стрижки під форму обличчя</h2>
       <div class="panel">
@@ -341,7 +361,7 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 4: ЗАПИС -->
+    <!-- ВКЛАДКА 5: ЗАПИС -->
     <section class="view" id="view-booking">
       <h2 data-i18n="booking_title">Запис і таблиця бронювань</h2>
       <div class="notice" id="bookingNotice">
@@ -354,9 +374,11 @@
           <input type="text" id="clientName" required />
           <input type="tel" id="clientPhone" value="+380 " required />
           <select id="serviceSelect"></select>
+          <select id="masterSelect"></select>
           <input type="datetime-local" id="bookingDate" required />
         </div>
         <button class="btn" type="submit" data-i18n="btn_add_booking">Додати запис</button>
+        <div class="feedback" id="bookingFeedback"></div>
       </form>
 
       <div class="toolbar">
@@ -367,15 +389,17 @@
           <option value="pending" data-i18n="status_pending">Очікує</option>
           <option value="done" data-i18n="status_done">Завершено</option>
         </select>
+        <button class="btn btn-ghost btn-sm" type="button" id="exportCsvBtn" data-i18n="btn_export_csv">Експорт CSV</button>
       </div>
 
-      <div class="table-wrap">
+      <div class="table-wrap" style="margin-bottom:24px;">
         <table>
           <thead>
             <tr>
               <th data-i18n="th_client">Клієнт</th>
               <th data-i18n="th_phone">Телефон</th>
               <th data-i18n="th_service">Послуга</th>
+              <th data-i18n="th_master">Майстер</th>
               <th data-i18n="th_date">Час</th>
               <th data-i18n="th_status">Статус</th>
               <th data-i18n="th_action">Дія</th>
@@ -384,12 +408,35 @@
           <tbody id="bookingsBody"></tbody>
         </table>
       </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <h3 style="color:var(--accent);margin-bottom:4px;" data-i18n="gform_title">Google Форма (збереження в Google Таблицю)</h3>
+            <p class="muted" data-i18n="gform_desc">Заявки з форми автоматично потрапляють у прив'язану Google Таблицю.</p>
+          </div>
+          <a
+            class="btn btn-ghost btn-sm"
+            href="https://docs.google.com/forms/d/e/1FAIpQLSd2rW9O5rdDRma1U0yWF2szfTvPYgOUFu3ufcARgoYN8NpxuQ/viewform"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="gform_external"
+          >Відкрити в новому вікні</a>
+        </div>
+        <div class="iframe-box">
+          <iframe
+            src="https://docs.google.com/forms/d/e/1FAIpQLSd2rW9O5rdDRma1U0yWF2szfTvPYgOUFu3ufcARgoYN8NpxuQ/viewform?embedded=true"
+            loading="lazy"
+            title="Запис у BLADE & CROWN"
+          ></iframe>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      BLADE &amp; CROWN · <span data-i18n="footer_note">Дані зберігаються локально у браузері (демо-режим без сервера).</span>
+      BLADE &amp; CROWN · <span data-i18n="footer_note">Локальна таблиця у браузері + автозбереження через Google Форму / Таблиці.</span>
     </div>
   </footer>
 
@@ -456,10 +503,11 @@
   <script>
     const I18N = {
       uk: {
-        tab_home: 'Головна', tab_cuts: 'Стрижки', tab_ai: 'ШІ-допомога', tab_booking: 'Запис',
+        tab_home: 'Головна', tab_cuts: 'Стрижки', tab_masters: 'Майстри', tab_ai: 'ШІ-допомога', tab_booking: 'Запис',
         settings: 'Налаштування', guest: 'Гість',
         hero_badge: 'ПРЕМІАЛЬНИЙ БАРБЕРШОП',
         hero_lead: 'Чоловічі стрижки, точний фейд і королівське гоління небезпечною бритвою в самому центрі міста.',
+        btn_book_now: 'Записатися онлайн',
         info_addr_title: '📍 Місцезнаходження', info_addr_val: 'м. Житомир, вул. Київська, 45',
         info_hours_title: '🕒 Графік роботи', info_hours_val: 'Пн–Нд: 09:00 – 21:00',
         info_phone_title: '📞 Телефон',
@@ -467,6 +515,9 @@
         cat_all: 'Усі', cat_short: 'Короткі', cat_medium: 'Середні', cat_beard: 'Борода',
         price_title: 'Прайс-лист', th_service: 'Послуга', th_time: 'Тривалість', th_price: 'Вартість',
         btn_choose: 'Обрати', uah: 'грн',
+        masters_title: 'Наші майстри',
+        masters_lead: 'Досвід, спеціалізація, приклади робіт та швидкий запис до обраного барбера.',
+        btn_book_master: 'Записатися до майстра',
         ai_title: 'ШІ-підбір стрижки під форму обличчя',
         lbl_face: 'Форма обличчя', lbl_hair: 'Тип волосся',
         face_oval: 'Овальне', face_round: 'Кругле', face_square: 'Квадратне', face_triangle: 'Трикутне / ромб',
@@ -476,14 +527,19 @@
         booking_title: 'Запис і таблиця бронювань',
         btn_login_reg: 'Увійти / Реєстрація',
         btn_add_booking: 'Додати запис',
-        ph_name: "Ім'я клієнта", ph_search: "Пошук за ім'ям або телефоном...",
+        btn_export_csv: 'Експорт CSV',
+        ph_name: "Ім'я клієнта", ph_search: "Пошук за ім'ям, телефоном або майстром...",
         status_all: 'Усі статуси', status_confirmed: 'Підтверджено', status_pending: 'Очікує', status_done: 'Завершено',
-        th_client: 'Клієнт', th_phone: 'Телефон', th_date: 'Час', th_status: 'Статус', th_action: 'Дія',
+        th_client: 'Клієнт', th_phone: 'Телефон', th_master: 'Майстер', th_date: 'Час', th_status: 'Статус', th_action: 'Дія',
         btn_delete: 'Видалити', no_bookings: 'Записів не знайдено.', locked: 'Лише власник',
-        notice_guest: 'Увійдіть у Налаштуваннях, щоб додавати, змінювати або видаляти власні записи.',
+        notice_guest: 'Ви у режимі гостя: записи додаються у локальну таблицю (увійдіть, щоб редагувати лише свої або всі як адмін).',
         notice_user: 'Ви увійшли. Ви можете змінювати та видаляти лише власні записи.',
         notice_admin: 'Режим адміністратора: доступне редагування всіх записів.',
-        footer_note: 'Дані зберігаються локально у браузері (демо-режим без сервера).',
+        booking_added: 'Запис додано в таблицю! Для копії в Google Таблицю також надішліть Google Форму нижче.',
+        gform_title: 'Google Форма (збереження в Google Таблицю)',
+        gform_desc: "Заявки з форми автоматично потрапляють у прив'язану Google Таблицю.",
+        gform_external: 'Відкрити в новому вікні',
+        footer_note: 'Локальна таблиця у браузері + автозбереження через Google Форму / Таблиці.',
         set_theme: 'Тема / палітра', set_lang: 'Мова інтерфейсу', set_account: 'Акаунт',
         theme_gold: 'Золото', theme_emerald: 'Смарагд', theme_royal: 'Сапфір', theme_light: 'Світла',
         logged_as: 'Ви увійшли як:', btn_logout: 'Вийти', btn_login: 'Вхід', btn_register: 'Реєстрація',
@@ -504,10 +560,11 @@
         }
       },
       ru: {
-        tab_home: 'Главная', tab_cuts: 'Стрижки', tab_ai: 'ИИ-помощь', tab_booking: 'Запись',
+        tab_home: 'Главная', tab_cuts: 'Стрижки', tab_masters: 'Мастера', tab_ai: 'ИИ-помощь', tab_booking: 'Запись',
         settings: 'Настройки', guest: 'Гость',
         hero_badge: 'ПРЕМИАЛЬНЫЙ БАРБЕРШОП',
         hero_lead: 'Мужские стрижки, точный фейд и королевское бритьё опасной бритвой в самом центре города.',
+        btn_book_now: 'Записаться онлайн',
         info_addr_title: '📍 Местоположение', info_addr_val: 'г. Житомир, ул. Киевская, 45',
         info_hours_title: '🕒 График работы', info_hours_val: 'Пн–Вс: 09:00 – 21:00',
         info_phone_title: '📞 Телефон',
@@ -515,6 +572,9 @@
         cat_all: 'Все', cat_short: 'Короткие', cat_medium: 'Средние', cat_beard: 'Борода',
         price_title: 'Прайс-лист', th_service: 'Услуга', th_time: 'Длительность', th_price: 'Стоимость',
         btn_choose: 'Выбрать', uah: 'грн',
+        masters_title: 'Наши мастера',
+        masters_lead: 'Опыт, специализация, примеры работ и быстрая запись к выбранному барберу.',
+        btn_book_master: 'Записаться к мастеру',
         ai_title: 'ИИ-подбор стрижки под форму лица',
         lbl_face: 'Форма лица', lbl_hair: 'Тип волос',
         face_oval: 'Овальное', face_round: 'Круглое', face_square: 'Квадратное', face_triangle: 'Треугольное / ромб',
@@ -524,14 +584,19 @@
         booking_title: 'Запись и таблица бронирований',
         btn_login_reg: 'Войти / Регистрация',
         btn_add_booking: 'Добавить запись',
-        ph_name: 'Имя клиента', ph_search: 'Поиск по имени или телефону...',
+        btn_export_csv: 'Экспорт CSV',
+        ph_name: 'Имя клиента', ph_search: 'Поиск по имени, телефону или мастеру...',
         status_all: 'Все статусы', status_confirmed: 'Подтверждено', status_pending: 'Ожидает', status_done: 'Завершено',
-        th_client: 'Клиент', th_phone: 'Телефон', th_date: 'Время', th_status: 'Статус', th_action: 'Действие',
+        th_client: 'Клиент', th_phone: 'Телефон', th_master: 'Мастер', th_date: 'Время', th_status: 'Статус', th_action: 'Действие',
         btn_delete: 'Удалить', no_bookings: 'Записей не найдено.', locked: 'Только владелец',
-        notice_guest: 'Войдите в Настройках, чтобы добавлять, менять или удалять свои записи.',
+        notice_guest: 'Гостевой режим: записи добавляются в локальную таблицу (войдите, чтобы менять только свои или все как админ).',
         notice_user: 'Вы вошли. Вы можете изменять и удалять только свои записи.',
         notice_admin: 'Режим администратора: доступно редактирование всех записей.',
-        footer_note: 'Данные хранятся локально в браузере (демо-режим без сервера).',
+        booking_added: 'Запись добавлена в таблицу! Для копии в Google Таблицу также отправьте Google Форму ниже.',
+        gform_title: 'Google Форма (сохранение в Google Таблицу)',
+        gform_desc: 'Заявки из формы автоматически попадают в привязанную Google Таблицу.',
+        gform_external: 'Открыть в новом окне',
+        footer_note: 'Локальная таблица в браузере + автосохранение через Google Форму / Таблицы.',
         set_theme: 'Тема / палитра', set_lang: 'Язык интерфейса', set_account: 'Аккаунт',
         theme_gold: 'Золото', theme_emerald: 'Изумруд', theme_royal: 'Сапфир', theme_light: 'Светлая',
         logged_as: 'Вы вошли как:', btn_logout: 'Выйти', btn_login: 'Вход', btn_register: 'Регистрация',
@@ -552,10 +617,11 @@
         }
       },
       en: {
-        tab_home: 'Home', tab_cuts: 'Haircuts', tab_ai: 'AI Guide', tab_booking: 'Booking',
+        tab_home: 'Home', tab_cuts: 'Haircuts', tab_masters: 'Masters', tab_ai: 'AI Guide', tab_booking: 'Booking',
         settings: 'Settings', guest: 'Guest',
         hero_badge: 'PREMIUM BARBERSHOP',
         hero_lead: 'Men’s haircuts, sharp fades, and classic straight-razor shaves right in the city center.',
+        btn_book_now: 'Book online',
         info_addr_title: '📍 Location', info_addr_val: 'Zhytomyr, Kyivska St, 45',
         info_hours_title: '🕒 Opening Hours', info_hours_val: 'Mon–Sun: 09:00 – 21:00',
         info_phone_title: '📞 Phone',
@@ -563,6 +629,9 @@
         cat_all: 'All', cat_short: 'Short', cat_medium: 'Medium', cat_beard: 'Beard',
         price_title: 'Price List', th_service: 'Service', th_time: 'Duration', th_price: 'Price',
         btn_choose: 'Select', uah: 'UAH',
+        masters_title: 'Our Masters',
+        masters_lead: 'Experience, specialization, signature works, and quick booking with your barber.',
+        btn_book_master: 'Book with master',
         ai_title: 'AI Haircut Finder by Face Shape',
         lbl_face: 'Face shape', lbl_hair: 'Hair type',
         face_oval: 'Oval', face_round: 'Round', face_square: 'Square', face_triangle: 'Triangle / Diamond',
@@ -572,14 +641,19 @@
         booking_title: 'Booking & Schedule Table',
         btn_login_reg: 'Login / Sign up',
         btn_add_booking: 'Add Booking',
-        ph_name: 'Client name', ph_search: 'Search by name or phone...',
+        btn_export_csv: 'Export CSV',
+        ph_name: 'Client name', ph_search: 'Search by name, phone, or master...',
         status_all: 'All statuses', status_confirmed: 'Confirmed', status_pending: 'Pending', status_done: 'Done',
-        th_client: 'Client', th_phone: 'Phone', th_date: 'Time', th_status: 'Status', th_action: 'Action',
+        th_client: 'Client', th_phone: 'Phone', th_master: 'Master', th_date: 'Time', th_status: 'Status', th_action: 'Action',
         btn_delete: 'Delete', no_bookings: 'No bookings found.', locked: 'Owner only',
-        notice_guest: 'Sign in via Settings to add, edit, or delete your own bookings.',
+        notice_guest: 'Guest mode: bookings are added to the local table (sign in to edit only yours or all as admin).',
         notice_user: 'Signed in. You can edit and delete only your own bookings.',
         notice_admin: 'Admin mode: you can manage all bookings.',
-        footer_note: 'Data is stored locally in your browser (demo mode, no server).',
+        booking_added: 'Booking added to the table! Submit the Google Form below to sync with Google Sheets.',
+        gform_title: 'Google Form (Google Sheets sync)',
+        gform_desc: 'Submissions automatically go into your linked Google Sheet.',
+        gform_external: 'Open in new tab',
+        footer_note: 'Local browser table + Google Form / Sheets sync.',
         set_theme: 'Theme / palette', set_lang: 'Language', set_account: 'Account',
         theme_gold: 'Gold', theme_emerald: 'Emerald', theme_royal: 'Sapphire', theme_light: 'Light',
         logged_as: 'Signed in as:', btn_logout: 'Log out', btn_login: 'Login', btn_register: 'Sign up',
@@ -606,31 +680,82 @@
         id: 'crop', cat: 'short', time: '45 min', price: 550,
         name: { uk: 'Текстурний Кроп', ru: 'Текстурный Кроп', en: 'Textured Crop' },
         desc: { uk: 'Чистий фейд по скронях і рухлива верхівка.', ru: 'Чистый фейд по вискам и подвижная макушка.', en: 'Clean side fade with a textured top.' },
-        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="56" r="24" stroke="var(--text)" stroke-width="2.5"/><path d="M26 52C26 32 38 22 52 22C66 22 74 34 74 48L62 42L50 48L38 40L26 52Z" fill="var(--accent)"/><path d="M32 54V42M68 54V42" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/></svg>`
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="56" r="24" stroke="var(--text)" stroke-width="2.5"/><path d="M26 52C26 32 38 22 52 22C66 22 74 34 74 48L62 42L50 48L38 40L26 52Z" fill="var(--accent)"/></svg>`
       },
       {
         id: 'buzz', cat: 'short', time: '35 min', price: 480,
         name: { uk: 'Buzz + Skin Fade', ru: 'Buzz + Skin Fade', en: 'Buzz + Skin Fade' },
         desc: { uk: 'Мінімалізм та чітка геометрія ліній.', ru: 'Минимализм и чёткая геометрия линий.', en: 'Minimalist cut with crisp geometry.' },
-        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="56" r="24" stroke="var(--text)" stroke-width="2.5"/><path d="M28 48C30 30 70 30 72 48C60 40 40 40 28 48Z" fill="var(--accent)"/><path d="M27 50H73" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="3 3"/></svg>`
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="56" r="24" stroke="var(--text)" stroke-width="2.5"/><path d="M28 48C30 30 70 30 72 48C60 40 40 40 28 48Z" fill="var(--accent)"/></svg>`
+      },
+      {
+        id: 'highfade', cat: 'short', time: '45 min', price: 600,
+        name: { uk: 'High Skin Fade', ru: 'High Skin Fade', en: 'High Skin Fade' },
+        desc: { uk: 'Високий контрастний перехід у нуль.', ru: 'Высокий контрастный переход в ноль.', en: 'High-contrast skin fade.' },
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="56" r="24" stroke="var(--text)" stroke-width="2.5"/><path d="M28 44C32 24 68 24 72 44Z" fill="var(--accent)"/></svg>`
+      },
+      {
+        id: 'caesar', cat: 'short', time: '40 min', price: 520,
+        name: { uk: 'Цезар', ru: 'Цезарь', en: 'Caesar' },
+        desc: { uk: 'Чітка лінія чубчика та охайні боки.', ru: 'Чёткая линия чёлки и аккуратные виски.', en: 'Sharp fringe and neat sides.' },
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="56" r="24" stroke="var(--text)" stroke-width="2.5"/><path d="M28 46C34 26 66 26 72 46V52H28V46Z" fill="var(--accent)"/></svg>`
+      },
+      {
+        id: 'undercut', cat: 'medium', time: '50 min', price: 620,
+        name: { uk: 'Undercut', ru: 'Undercut', en: 'Undercut' },
+        desc: { uk: 'Об’ємний верх та короткі скроні.', ru: 'Объёмный верх и короткие виски.', en: 'Volume top with disconnected sides.' },
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="56" r="23" stroke="var(--text)" stroke-width="2.5"/><path d="M26 50C28 22 72 22 75 46Z" fill="var(--accent)"/></svg>`
       },
       {
         id: 'quiff', cat: 'medium', time: '60 min', price: 650,
         name: { uk: 'Класичний Квіфф', ru: 'Классический Квифф', en: 'Classic Quiff' },
         desc: { uk: 'Об’єм спереду і плавний перехід.', ru: 'Объём спереди и плавный переход.', en: 'Front volume with a smooth taper.' },
-        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="58" r="23" stroke="var(--text)" stroke-width="2.5"/><path d="M26 54C24 28 44 12 68 20C76 23 76 34 68 38C60 42 40 34 26 54Z" fill="var(--accent)"/></svg>`
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="58" r="23" stroke="var(--text)" stroke-width="2.5"/><path d="M26 54C24 28 44 12 68 20C76 23 76 34 68 38Z" fill="var(--accent)"/></svg>`
       },
       {
         id: 'beard', cat: 'beard', time: '30 min', price: 400,
         name: { uk: 'Моделювання бороди', ru: 'Моделирование бороды', en: 'Beard Sculpting' },
         desc: { uk: 'Контур небезпечною бритвою та догляд.', ru: 'Контур опасной бритвой и уход.', en: 'Razor lineup and hot towel care.' },
-        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="46" r="22" stroke="var(--text)" stroke-width="2.5"/><path d="M28 52C28 72 38 84 50 84C62 84 72 72 72 52C64 58 36 58 28 52Z" fill="var(--accent)"/><path d="M40 60H60" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/></svg>`
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="46" r="22" stroke="var(--text)" stroke-width="2.5"/><path d="M28 52C28 72 38 84 50 84C62 84 72 72 72 52Z" fill="var(--accent)"/></svg>`
+      },
+      {
+        id: 'shave', cat: 'beard', time: '40 min', price: 450,
+        name: { uk: 'Королівське гоління', ru: 'Королевское бритьё', en: 'Royal Shave' },
+        desc: { uk: 'Гарячі рушники та небезпечна бритва.', ru: 'Горячие полотенца и опасная бритва.', en: 'Hot towels and straight razor shave.' },
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="22" stroke="var(--accent)" stroke-width="3"/><line x1="25" y1="74" x2="75" y2="28" stroke="var(--text)" stroke-width="3"/></svg>`
       },
       {
         id: 'combo', cat: 'beard', time: '75 min', price: 850,
         name: { uk: 'Стрижка + Борода', ru: 'Стрижка + Борода', en: 'Haircut + Beard' },
         desc: { uk: 'Комплексний образ під ключ.', ru: 'Комплексный образ под ключ.', en: 'Complete full-service grooming.' },
-        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="52" r="21" stroke="var(--text)" stroke-width="2.5"/><path d="M28 44C28 24 44 18 58 20C70 22 74 34 72 44C58 36 42 36 28 44Z" fill="var(--accent)"/><path d="M30 58C30 74 39 84 50 84C61 84 70 74 70 58C62 63 38 63 30 58Z" fill="var(--accent-2)"/></svg>`
+        svg: `<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="52" r="21" stroke="var(--text)" stroke-width="2.5"/><path d="M28 44C28 24 44 18 72 44Z" fill="var(--accent)"/><path d="M30 58C30 74 39 84 50 84C61 84 70 74 70 58Z" fill="var(--accent-2)"/></svg>`
+      }
+    ];
+
+    const MASTERS = [
+      {
+        id: 'artem',
+        name: 'Артем Коваль',
+        role: { uk: 'Старший барбер', ru: 'Старший барбер', en: 'Senior Barber' },
+        exp: { uk: '7 років у барберингу', ru: '7 лет в барберинге', en: '7 years experience' },
+        bio: { uk: 'Ідеальні переходи фейду, текстурні кропи та точна геометрія.', ru: 'Идеальные переходы фейда, текстурные кропы и точная геометрия.', en: 'Crisp skin fades, textured crops, and sharp geometry.' },
+        works: ['High Skin Fade', 'Текстурний Кроп', 'Стрижка + Борода']
+      },
+      {
+        id: 'denys',
+        name: 'Денис Мороз',
+        role: { uk: 'Топ-майстер', ru: 'Топ-мастер', en: 'Top Master' },
+        exp: { uk: '5 років у барберингу', ru: '5 лет в барберинге', en: '5 years experience' },
+        bio: { uk: 'Класичні укладки, королівське гоління та формування бороди.', ru: 'Классические укладки, королевское бритьё и моделирование бороды.', en: 'Classic styling, royal straight-razor shaves, and beard shaping.' },
+        works: ['Класичний Квіфф', 'Королівське гоління', 'Моделювання бороди']
+      },
+      {
+        id: 'maksym',
+        name: 'Максим Савчук',
+        role: { uk: 'Барбер', ru: 'Барбер', en: 'Barber' },
+        exp: { uk: '4 роки у барберингу', ru: '4 года в барберинге', en: '4 years experience' },
+        bio: { uk: 'Працює з хвилястим і густим волоссям, підбирає легку укладку.', ru: 'Работает с волнистыми и густыми волосами, подбирает лёгкую укладку.', en: 'Specializes in wavy and thick hair with effortless finishes.' },
+        works: ['Undercut', 'Цезар', 'Buzz + Skin Fade']
       }
     ];
 
@@ -643,8 +768,8 @@
     };
 
     const DEMO_BOOKINGS = [
-      { id: 1, owner: 'admin', name: 'Олександр К.', phone: '+380 67 412 88 10', serviceId: 'crop', date: '2026-12-20T11:00', status: 'confirmed' },
-      { id: 2, owner: 'admin', name: 'Максим Т.', phone: '+380 50 901 33 21', serviceId: 'combo', date: '2026-12-20T13:30', status: 'pending' }
+      { id: 1, owner: 'admin', name: 'Олександр К.', phone: '+380 67 412 88 10', serviceId: 'crop', masterId: 'artem', date: '2026-12-20T11:00', status: 'confirmed' },
+      { id: 2, owner: 'admin', name: 'Максим Т.', phone: '+380 50 901 33 21', serviceId: 'combo', masterId: 'denys', date: '2026-12-20T13:30', status: 'pending' }
     ];
 
     let state = {
@@ -705,6 +830,7 @@
 
       renderAuthUI();
       renderCatalog();
+      renderMasters();
       renderPrices();
       renderBookings();
     }
@@ -737,6 +863,28 @@
       `).join('');
     }
 
+    function renderMasters() {
+      const grid = document.getElementById('mastersGrid');
+      grid.innerHTML = MASTERS.map(m => `
+        <article class="card">
+          <div class="card-body">
+            <div>
+              <div class="card-meta">${escapeHtml(m.role[state.lang])} · ${escapeHtml(m.exp[state.lang])}</div>
+              <h3 style="margin:4px 0 6px;">${escapeHtml(m.name)}</h3>
+              <p class="muted">${escapeHtml(m.bio[state.lang])}</p>
+              <div class="works-list">${m.works.map(w => `<span class="work-pill">${escapeHtml(w)}</span>`).join('')}</div>
+            </div>
+            <button class="btn btn-sm pick-master" type="button" data-mid="${m.id}" style="margin-top:10px;">${t('btn_book_master')}</button>
+          </div>
+        </article>
+      `).join('');
+
+      const sel = document.getElementById('masterSelect');
+      const prev = sel.value;
+      sel.innerHTML = MASTERS.map(m => `<option value="${m.id}">${escapeHtml(m.name)} (${escapeHtml(m.role[state.lang])})</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+
     function renderPrices() {
       document.getElementById('priceBody').innerHTML = SERVICES.map(s => `
         <tr><td>${escapeHtml(s.name[state.lang])}</td><td>${escapeHtml(s.time)}</td><td><strong>${s.price} ${t('uah')}</strong></td></tr>
@@ -767,18 +915,22 @@
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const st = document.getElementById('statusFilter').value;
       const list = getBookings().filter(b => {
-        const matchQ = !q || b.name.toLowerCase().includes(q) || b.phone.toLowerCase().i
-        ncludes(q);
+        const master = MASTERS.find(m => m.id === b.masterId);
+        const matchQ = !q
+          || String(b.name || '').toLowerCase().includes(q)
+          || String(b.phone || '').toLowerCase().includes(q)
+          || String(master?.name || '').toLowerCase().includes(q);
         const matchSt = st === 'all' || b.status === st;
         return matchQ && matchSt;
       });
       const body = document.getElementById('bookingsBody');
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="6" class="muted">${t('no_bookings')}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7" class="muted">${t('no_bookings')}</td></tr>`;
         return;
       }
       body.innerHTML = list.map(b => {
         const svc = SERVICES.find(s => s.id === b.serviceId) || SERVICES[0];
+        const master = MASTERS.find(m => m.id === b.masterId) || MASTERS[0];
         const canEdit = user && (user.role === 'admin' || b.owner === user.username);
         const stCls = b.status === 'confirmed' ? 'status-ok' : (b.status === 'pending' ? 'status-warn' : 'status-done');
         const stLabel = t(`status_${b.status}`);
@@ -787,6 +939,7 @@
             <td>${escapeHtml(b.name)}</td>
             <td>${escapeHtml(b.phone)}</td>
             <td>${escapeHtml(svc.name[state.lang])}</td>
+            <td>${escapeHtml(master.name)}</td>
             <td>${escapeHtml(String(b.date || '').replace('T', ' ').slice(0, 16))}</td>
             <td>${canEdit ? `
               <select class="st-sel ${stCls}" data-id="${b.id}">
@@ -820,6 +973,13 @@
       switchTab('booking');
     });
 
+    document.getElementById('mastersGrid').addEventListener('click', e => {
+      const btn = e.target.closest('.pick-master');
+      if (!btn) return;
+      document.getElementById('masterSelect').value = btn.dataset.mid;
+      switchTab('booking');
+    });
+
     document.getElementById('aiBtn').addEventListener('click', () => {
       const face = document.getElementById('faceShape').value;
       const hair = document.getElementById('hairType').value;
@@ -829,21 +989,22 @@
     document.getElementById('bookingForm').addEventListener('submit', e => {
       e.preventDefault();
       const user = getSession();
-      if (!user) { openSettingsModal(); return; }
       const list = getBookings();
       list.unshift({
         id: Date.now(),
-        owner: user.username,
+        owner: user ? user.username : 'guest',
         name: document.getElementById('clientName').value.trim(),
         phone: document.getElementById('clientPhone').value.trim(),
         serviceId: document.getElementById('serviceSelect').value,
+        masterId: document.getElementById('masterSelect').value,
         date: document.getElementById('bookingDate').value,
         status: 'pending'
       });
       saveBookings(list);
       e.target.reset();
       document.getElementById('clientPhone').value = '+380 ';
-      document.getElementById('clientName').value = user.fullName;
+      if (user) document.getElementById('clientName').value = user.fullName;
+      document.getElementById('bookingFeedback').textContent = t('booking_added');
       renderBookings();
     });
 
@@ -865,6 +1026,22 @@
 
     document.getElementById('searchInput').addEventListener('input', renderBookings);
     document.getElementById('statusFilter').addEventListener('change', renderBookings);
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const list = getBookings();
+      const header = ['Client,Phone,Service,Master,Date,Status,Owner'];
+      const rows = list.map(b => {
+        const svc = SERVICES.find(s => s.id === b.serviceId) || SERVICES[0];
+        const master = MASTERS.find(m => m.id === b.masterId) || MASTERS[0];
+        return [b.name, b.phone, svc.name[state.lang], master.name, b.date, b.status, b.owner]
+          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+      });
+      const blob = new Blob([header.concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'blade-crown-bookings.csv';
+      a.click();
+    });
 
     const modal = document.getElementById('settingsModal');
     const openSettingsModal = () => modal.classList.add('open');
@@ -931,3 +1108,5 @@
   </script>
 </body>
 </html>
+
+  
